@@ -1,3 +1,5 @@
+import { LINE } from "./line";
+
 export type OperationStatus = "pending" | "running" | "done" | "failed";
 export type JobStatus = "queued" | "running" | "done" | "failed";
 
@@ -31,18 +33,13 @@ export type StepNode = {
   position: { x: number; y: number };
   data: StepNodeData;
 };
+
 export type StepEdge = {
   id: string;
   source: string;
   target: string;
   type?: "animated";
 };
-
-/** Station 1's steps, in assembly-line order. Nothing else knows these names. */
-export const STEPS = [
-  { id: "parse", label: "Parse" },
-  { id: "engineer", label: "Engineer" },
-] as const;
 
 const NODE_GAP = 420;
 
@@ -57,7 +54,7 @@ export function toCanvas(job: JobResponse): {
   nodes: StepNode[];
   edges: StepEdge[];
 } {
-  const nodes = STEPS.map((step, i): StepNode => {
+  const nodes = LINE.map((step, i): StepNode => {
     const operations = job.operations
       .filter((o) => o.step === step.id)
       .sort((a, b) => a.position - b.position);
@@ -69,7 +66,7 @@ export function toCanvas(job: JobResponse): {
         label: step.label,
         status: stepStatus(operations),
         operations,
-        handles: { target: i > 0, source: i < STEPS.length - 1 },
+        handles: { target: i > 0, source: i < LINE.length - 1 },
       },
     };
   });

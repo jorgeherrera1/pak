@@ -1,13 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { db, operations } from "./db";
+import { LINE, type OperationName, type StepName } from "./line";
 
-/** Every step's operations, in assembly-line order. Only this file knows them. */
-export const OPERATIONS = {
-  parse: ["upload", "parse"],
-  engineer: ["engineer", "check"],
-} as const;
-export type StepName = keyof typeof OPERATIONS;
-export type OperationName = (typeof OPERATIONS)[StepName][number];
+export type { OperationName, StepName };
 export type OperationPatch = Partial<
   Pick<
     typeof operations.$inferInsert,
@@ -17,12 +12,12 @@ export type OperationPatch = Partial<
 
 /** The rows a new job starts with: upload already done by the create handler, everything else pending. */
 export function initialOperations(jobId: string, now: Date) {
-  return (Object.keys(OPERATIONS) as StepName[]).flatMap((step) =>
-    OPERATIONS[step].map((name, position) => {
+  return LINE.flatMap((step) =>
+    step.operations.map((name, position) => {
       const done = name === "upload";
       return {
         jobId,
-        step,
+        step: step.id,
         name,
         position,
         status: done ? ("done" as const) : ("pending" as const),
