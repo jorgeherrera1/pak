@@ -169,28 +169,28 @@ export async function writeGraph(
     if (parts.length > 0) {
       await cypher(
         client,
-        `UNWIND $rows AS row MATCH (c {runId: $runId}), (p {runId: $runId}) WHERE c.id = row.child AND p.id = row.parent CREATE (c)-[:PART_OF]->(p)`,
+        `UNWIND $rows AS row MATCH (c), (p) WHERE c.runId = $runId AND c.id = row.child AND p.runId = $runId AND p.id = row.parent CREATE (c)-[:PART_OF]->(p)`,
         { runId: graph.runId, rows: parts },
       );
     }
     if (cites.length > 0) {
       await cypher(
         client,
-        `UNWIND $rows AS row MATCH (n {runId: $runId}), (e) WHERE n.id = row.id AND e.jobId = $jobId AND e.id = row.elementId CREATE (n)-[:CITES {position: row.position}]->(e)`,
+        `UNWIND $rows AS row MATCH (n), (e) WHERE n.runId = $runId AND n.id = row.id AND e.jobId = $jobId AND e.id = row.elementId CREATE (n)-[:CITES {position: row.position}]->(e)`,
         { runId: graph.runId, jobId, rows: cites },
       );
     }
     for (const [name, rows] of byRelation) {
       await cypher(
         client,
-        `UNWIND $rows AS row MATCH (a {runId: $runId}), (b {runId: $runId}) WHERE a.id = row.fromId AND b.id = row.toId CREATE (a)-[:${name} {position: row.position, label: row.label, cardinality: row.cardinality}]->(b)`,
+        `UNWIND $rows AS row MATCH (a), (b) WHERE a.runId = $runId AND a.id = row.fromId AND b.runId = $runId AND b.id = row.toId CREATE (a)-[:${name} {position: row.position, label: row.label, cardinality: row.cardinality}]->(b)`,
         { runId: graph.runId, rows },
       );
     }
     if (graph.skipped.length > 0) {
       await cypher(
         client,
-        `UNWIND $rows AS row MATCH (r:Run {runId: $runId}), (e) WHERE e.jobId = $jobId AND e.id = row.elementId CREATE (r)-[:SKIPPED {reason: row.reason, position: row.position}]->(e)`,
+        `UNWIND $rows AS row MATCH (r:Run), (e) WHERE r.runId = $runId AND e.jobId = $jobId AND e.id = row.elementId CREATE (r)-[:SKIPPED {reason: row.reason, position: row.position}]->(e)`,
         {
           runId: graph.runId,
           jobId,

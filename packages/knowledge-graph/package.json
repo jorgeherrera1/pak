@@ -10,6 +10,7 @@
     "build": "tsc",
     "check-types": "tsc -p tsconfig.test.json",
     "lint": "biome check --error-on-warnings .",
+    "test": "vitest run --exclude \"**/*.integration.test.ts\"",
     "test:integration": "vitest run test/graph.integration.test.ts"
   },
   "dependencies": {

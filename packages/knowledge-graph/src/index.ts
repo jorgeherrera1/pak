@@ -64,9 +64,6 @@ export async function writeDocument(
       await cypher(client, `UNWIND $rows AS r CREATE (n:${label}) SET n = r`, {
         rows,
       });
-    // Lookups by row are WHERE equalities, never property maps: a map compiles to a containment test, which
-    // Postgres can only check row by row against every vertex; an equality lets it hash join the rows to one scan.
-    // ponytail: that one scan reads every job's vertices; index jobId and id when many jobs make it slow.
     await cypher(
       client,
       `MATCH (d:Document {jobId: $jobId}) UNWIND $roots AS r MATCH (c) WHERE c.jobId = $jobId AND c.id = r CREATE (c)-[:IN]->(d)`,
