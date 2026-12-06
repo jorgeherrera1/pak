@@ -78,7 +78,9 @@ export async function writeGraph(
   }));
   const byLabel = new Map<string, Row[]>();
   for (const node of [...statements, ...entities]) {
-    byLabel.set(node.label, [...(byLabel.get(node.label) ?? []), node.row]);
+    const rows = byLabel.get(node.label);
+    if (rows) rows.push(node.row);
+    else byLabel.set(node.label, [node.row]);
   }
   const parts = [...graph.statements, ...graph.entities].map((node) => ({
     child: node.id,
@@ -110,16 +112,16 @@ export async function writeGraph(
     if (!RELATION.has(edge.relation)) {
       throw new Error(`unknown relation ${edge.relation}`);
     }
-    byRelation.set(edge.relation, [
-      ...(byRelation.get(edge.relation) ?? []),
-      {
-        fromId: edge.fromId,
-        toId: edge.toId,
-        position,
-        label: edge.label ?? null,
-        cardinality: edge.cardinality ?? null,
-      },
-    ]);
+    const row = {
+      fromId: edge.fromId,
+      toId: edge.toId,
+      position,
+      label: edge.label ?? null,
+      cardinality: edge.cardinality ?? null,
+    };
+    const rows = byRelation.get(edge.relation);
+    if (rows) rows.push(row);
+    else byRelation.set(edge.relation, [row]);
   });
 
   await transaction(async (client) => {

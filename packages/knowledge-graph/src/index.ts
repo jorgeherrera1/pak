@@ -36,8 +36,11 @@ export async function writeDocument(
   doc: ParsedDocument,
 ): Promise<void> {
   const nodes = new Map<string, Row[]>();
-  const add = (label: string, row: Row) =>
-    nodes.set(label, [...(nodes.get(label) ?? []), row]);
+  const add = (label: string, row: Row) => {
+    const rows = nodes.get(label);
+    if (rows) rows.push(row);
+    else nodes.set(label, [row]);
+  };
   const roots: string[] = [];
   const edges: { child: string; parent: string }[] = [];
   doc.elements.forEach((el, i) => {

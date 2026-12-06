@@ -61,6 +61,7 @@
       "tailwindDirectives": true
     }
   },
+  "plugins": ["./biome/no-accumulating-map-spread.grit"],
   "overrides": [
     {
       "includes": ["**/*.md"],

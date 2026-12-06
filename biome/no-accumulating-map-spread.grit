@@ -1,0 +1,9 @@
+language js
+
+`$map.set($key, [...($map.get($key) ?? []), $item])` as $spread where {
+    register_diagnostic(
+        span = $spread,
+        message = "Push onto the list the map already holds (`list.push(item)`). `[...(map.get(key) ?? []), item]` copies the whole list on every insert.",
+        severity = "error"
+    )
+}
